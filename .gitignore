@@ -2,6 +2,7 @@
 node_modules/
 test-results/
 playwright-report/
+playwright-report.zip
 blob-report/
 playwright/.cache/
 playwright/.auth/
@@ -14,6 +15,7 @@ screenshots/
 auth/auth.json
 .env
 .env.*
+# Placeholder template only (no secrets): tracked so contributors know what to set
 !.env.example
 
 # Coverage and logs
@@ -26,5 +28,10 @@ Thumbs.db
 .vscode/
 
 # Local authentication and generated artifacts
-README.md
 dist/
+
+# Obsolete credential file (previously leaked in public history; untracked)
+test-data/loginData.json
+
+# Personal Claude Code configuration (local skills; never committed)
+.claude/

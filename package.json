@@ -6,9 +6,12 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:authentication": "playwright test tests/authentication",
-    "test:inventory": "playwright test tests/inventory/technical-asset.spec.js",
+    "test:inventory": "playwright test --project=inventory tests/inventory/technical-asset.spec.js tests/inventory/software-license.spec.js tests/inventory/infrastructure-asset.spec.js",
+    "test:chromium": "playwright test --project=setup --project=login --project=dashboard --project=profile --project=inventory --project=user-management --project=asset-management --project=logout --project=request-approvals --project=employee-support --project=configurations --project=role-management --project=hr-requests --project=incident-reports --project=request-tracker --project=purchase-module --project=compliance",
+    "test:chromium:smoke": "playwright test --project=inventory --project=login --project=dashboard --project=logout --grep \"@smoke\"",
     "report": "playwright show-report",
-    "codegen": "playwright codegen https://inventoryqa.techversantinfotech.com/login"
+    "codegen": "playwright codegen https://inventoryqa.techversantinfotech.com/login",
+    "check:traceability": "node scripts/validate-traceability.js"
   },
   "keywords": [],
   "license": "ISC",

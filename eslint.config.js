@@ -8,6 +8,7 @@ module.exports = [
       "test-results/**",
       "playwright-report/**",
       "allure-results/**",
+      "allure-report/**",
       "screenshots/**",
       "**/dist/**",
       "auth/**",
