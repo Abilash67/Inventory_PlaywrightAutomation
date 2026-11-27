@@ -135,10 +135,101 @@ function uniqueValue(prefix, workerIndex) {
   return `${base}-${workerSuffix}${Date.now()}-${seq}`;
 }
 
+/**
+ * Select a value in a filter control, whether it is a native `<select>`
+ * or one of the application's custom React filter dropdowns.
+ *
+ * Observed UI conventions (Phase 2 exploration):
+ * - The rows-per-page control and some filters are native `<select>`
+ *   elements; selecting by value (falling back to label) works there.
+ * - Custom filter dropdowns are div-based controls with no combobox ARIA
+ *   role. Opening the trigger shows the options, and option items expose
+ *   the checkbox role; some modules (User Management) render them as
+ *   plain text instead.
+ *
+ * @param {import("@playwright/test").Locator} combobox The filter control
+ *   to operate on (native select element or custom dropdown trigger).
+ * @param {string} value The option to select. For native selects, the
+ *   option value is tried first, then the label.
+ * @param {object} [options]
+ * @param {import("@playwright/test").Locator} [options.scope] Container
+ *   that scopes the option search (e.g. the active tab panel). The
+ *   checkbox-role option search is scoped to it; it must not be nested
+ *   inside the trigger element itself, or the trigger would match the
+ *   text fallback. When omitted, the option's root is inferred from the
+ *   combobox.
+ * @param {number} [options.timeout] Timeout in ms for visibility and
+ *   option assertions (default 10000).
+ * @param {number} [options.clickTimeout] Timeout in ms for the option
+ *   click itself (default 5000).
+ * @returns {Promise<string>} How the selection was performed:
+ *   "select" (native element), "checkbox" (option with checkbox role),
+ *   or "text" (visible option text fallback).
+ * @throws {Error} If the control is not visible/enabled, or no visible
+ *   option matching `value` can be found (selection failures are never
+ *   silently swallowed).
+ */
+async function selectFromCombobox(combobox, value, options = {}) {
+  const {
+    scope,
+    timeout = 10000,
+    clickTimeout = 5000,
+  } = options;
+
+  await combobox.waitFor({ state: "visible", timeout });
+  const tagName = await combobox.evaluate(
+    (element) => element.tagName.toLowerCase(),
+    { timeout },
+  );
+
+  const text = String(value);
+
+  // Native <select>: select by value, falling back to the label.
+  if (tagName === "select") {
+    try {
+      await combobox.selectOption(text, { timeout });
+    } catch {
+      await combobox.selectOption({ label: text }, { timeout });
+    }
+    return "select";
+  }
+
+  await combobox.click({ timeout });
+
+  // When a scope is not supplied, search the whole document. `combobox.page()`
+  // resolves the owning Page so the helper works from any module.
+  const optionRoot = scope || combobox.page().locator("body");
+
+  // Preferred: option items exposing the checkbox role (Technical Assets,
+  // Software Licenses, Request Approvals filters).
+  const checkboxOption = optionRoot.getByRole("checkbox", {
+    name: text,
+    exact: true,
+  });
+  try {
+    await checkboxOption.waitFor({ state: "visible", timeout });
+    await checkboxOption.click({ timeout: clickTimeout });
+    return "checkbox";
+  } catch {
+    // No checkbox-role option: this is the expected layout for modules
+    // such as User Management, which render plain text options. Fall
+    // through to the text-based branch; if that fails it still throws.
+  }
+
+  // Fallback: plain text options rendered alongside the trigger. Prefer
+  // the last visible match when the search input's value is also visible,
+  // mirroring the behaviour that worked in UserManagementPage.selectFilter.
+  const textOption = optionRoot.getByText(text, { exact: true }).last();
+  await textOption.waitFor({ state: "visible", timeout });
+  await textOption.click({ timeout: clickTimeout });
+  return "text";
+}
+
 module.exports = {
   loadTestData,
   getTestData,
   requireFields,
   buildRecord,
   uniqueValue,
+  selectFromCombobox,
 };

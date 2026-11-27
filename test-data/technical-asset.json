@@ -15,5 +15,19 @@
         "assetType": "",
         "location": "",
         "status": ""
+    },
+
+    "newAssetTemplate": {
+        "assetType": "Desktop",
+        "model": "Phase1 Test Desktop",
+        "storage": "512GB",
+        "os": "Windows 11",
+        "ram": "16GB",
+        "processor": "Intel Core i5",
+        "purchaseAmount": "50000",
+        "purchaseDate": "2026-09-01",
+        "location": "Kochi",
+        "status": "Available",
+        "remarks": "Phase 1 automation test asset"
     }
 }
