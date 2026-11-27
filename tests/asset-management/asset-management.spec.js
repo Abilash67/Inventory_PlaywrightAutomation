@@ -118,7 +118,7 @@ test.describe("Asset Management", () => {
   });
 
   // TC09 - BULK UPLOAD DIALOG
-  test("TC09 - Bulk upload dialog offers the sample template and accepts an Excel file", async ({}) => {
+  test("TC09 - Bulk upload dialog offers the sample template and accepts an Excel file", async () => {
     await assetManagementPage.openFloatingActionDialog();
 
     await expect(assetManagementPage.dialog()).toContainText(
@@ -190,5 +190,18 @@ test.describe("Asset Management", () => {
 
     await expect(assetManagementPage.pageTitle).toBeVisible();
     await expect(assetManagementPage.searchInput).toBeInViewport();
+  });
+
+  // TC13 - SEARCH BY EMPLOYEE ID
+  test("TC13 - Search a valid user by employee ID shows a matching suggestion", async () => {
+    await assetManagementPage.searchUser(userData.searchData.validEmployeeId);
+
+    await expect(
+      assetManagementPage.suggestionItem(userData.validUser.name),
+    ).toBeVisible();
+
+    await expect(
+      assetManagementPage.suggestionItem(userData.validUser.name),
+    ).toContainText(userData.validUser.employeeId);
   });
 });

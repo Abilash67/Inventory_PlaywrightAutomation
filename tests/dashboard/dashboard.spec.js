@@ -8,6 +8,11 @@ test("Dashboard Verification @smoke", async ({ page }) => {
 
   await page.goto("/");
   await dashboard.verifyDashboardLoaded();
+
+  // 3. Verify the three section cards are present (Your Assets,
+  // Your Requests, Notifications - PR-DASH-02/03/04 section display).
+  await dashboard.verifyCards();
+
   await dashboard.verifyAssetCount();
   await dashboard.verifyRequestCount();
   await captureScreenshot(page, test.info(), "dashboard");

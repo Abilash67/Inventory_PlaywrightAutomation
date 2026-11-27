@@ -38,6 +38,27 @@ class InfrastructureAssetPage {
     });
   }
 
+  /**
+   * Read the asset code from the first table row.
+   *
+   * The table's first column is the asset code - the same layout as the
+   * Technical Assets table (whose header row is verified to list
+   * "Asset Code" first). This assumption is not yet verified against the
+   * live Infrastructure Assets table, so the first execution confirms it.
+   * An empty code is rejected, never returned silently.
+   */
+  async getFirstAssetCode() {
+    const firstRow = this.rows().first();
+
+    await expect(firstRow).toBeVisible();
+
+    const code = (await firstRow.locator("td").nth(0).innerText()).trim();
+
+    expect(code).not.toBe("");
+
+    return code;
+  }
+
   dialog() {
     return this.page.getByRole("dialog").last();
   }
@@ -97,6 +118,32 @@ class InfrastructureAssetPage {
     await expect(dialog).toBeVisible();
 
     await expect(dialog.getByPlaceholder("Auto-generated")).toBeVisible();
+  }
+
+  async editAssetByCode(assetCode) {
+    const row = this.rowByAssetCode(assetCode);
+
+    await expect(row).toHaveCount(1);
+
+    await expect(row).toBeVisible();
+
+    await row
+      .getByRole("button", {
+        name: "Edit",
+        exact: true,
+      })
+      .click();
+
+    const dialog = this.dialog();
+
+    await expect(dialog).toBeVisible();
+
+    await expect(
+      dialog.getByRole("button", {
+        name: "Update",
+        exact: true,
+      }),
+    ).toBeVisible();
   }
 
   async closeDialog() {
@@ -317,9 +364,9 @@ class InfrastructureAssetPage {
 
     await expect(row).toBeVisible();
 
-    for (const value of expectedValues) {
-      await expect(row).toContainText(value);
-    }
+    await Promise.all(
+      expectedValues.map((value) => expect(row).toContainText(value)),
+    );
   }
 
   async verifyAssetByValues(expectedValues = []) {
@@ -327,15 +374,11 @@ class InfrastructureAssetPage {
 
     await expect(rows).not.toHaveCount(0);
 
-    for (const value of expectedValues) {
-      await expect(
-        rows
-          .filter({
-            hasText: value,
-          })
-          .first(),
-      ).toBeVisible();
-    }
+    await Promise.all(
+      expectedValues.map((value) =>
+        expect(rows.filter({ hasText: value }).first()).toBeVisible(),
+      ),
+    );
   }
 }
 

@@ -18,7 +18,17 @@ test.describe("Inventory - Software Licenses", () => {
 
   test("displays and filters the Software Licenses table @smoke", async ({
     softwareLicensePage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-02",
+    });
+
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-05",
+    });
+
     await softwareLicensePage.selectFilterOption(
       softwareLicensePage.softwareFilter,
       "Operating System",
@@ -42,7 +52,12 @@ test.describe("Inventory - Software Licenses", () => {
 
   test("searches licenses and shows no matching record for invalid input", async ({
     softwareLicensePage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-05",
+    });
+
     const code = (
       await softwareLicensePage.rows().first().locator("td").nth(1).innerText()
     ).trim();
@@ -95,7 +110,12 @@ test.describe("Inventory - Software Licenses", () => {
   test("opens license details and edit form", async ({
     page,
     softwareLicensePage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-04",
+    });
+
     await softwareLicensePage.viewFirstLicense();
 
     await softwareLicensePage.verifyLicenseDetails();
@@ -177,7 +197,12 @@ test.describe("Inventory - Software Licenses", () => {
 
   test("shows empty state when search yields no results", async ({
     softwareLicensePage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-05",
+    });
+
     const emptyState = softwareLicensePage.licenseTab.getByText(
       /no\s+(results|records|data|licenses)\s+found/i,
     );
@@ -343,7 +368,12 @@ test.describe("Inventory - Software Licenses", () => {
 
   test("edits a software license and verifies persistence", async ({
     softwareLicensePage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-04",
+    });
+
     const license = await softwareLicensePage.getFirstLicenseData();
 
     expect(license.softwareCode).toBeTruthy();
@@ -560,7 +590,12 @@ test.describe("Inventory - Software Licenses", () => {
   // STATUS
   // ============================================================
 
-  test("verifies active license records", async ({ softwareLicensePage }) => {
+  test("verifies active license records", async ({ softwareLicensePage }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-05",
+    });
+
     await softwareLicensePage.selectFilterOption(
       softwareLicensePage.statusFilter,
       "In Use",

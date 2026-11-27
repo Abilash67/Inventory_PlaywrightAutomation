@@ -19,9 +19,20 @@ class TechnicalAssetPage {
     // Filters
     this.filterComboboxes = this.technicalTab.getByRole("combobox");
 
-    this.assetTypeFilter = this.filterComboboxes.nth(0);
-    this.statusFilter = this.filterComboboxes.nth(1);
-    this.locationFilter = this.filterComboboxes.nth(2);
+    // Asset Type / Status / Location are custom React dropdowns rendered as
+    // generic divs (no `combobox` ARIA role in the live a11y tree), so they are
+    // located by their placeholder text. selectFromCombobox's non-select branch
+    // opens them by click and picks the matching option.
+    this.assetTypeFilter = this.technicalTab.getByText("Select Asset Type", {
+      exact: true,
+    });
+    this.statusFilter = this.technicalTab.getByText("Select Status", {
+      exact: true,
+    });
+    this.locationFilter = this.technicalTab.getByText("Select Location", {
+      exact: true,
+    });
+    // Rows-per-page is the native "Show X Rows" <select>; keep its behavior.
     this.rowsPerPage = this.filterComboboxes.last();
 
     // Search
@@ -58,6 +69,24 @@ class TechnicalAssetPage {
       .getByRole("dialog")
       .filter({ hasText: /add new asset/i })
       .first();
+
+    // Compatibility alias for the spec's `rowsPerPageSelect` member.
+    this.rowsPerPageSelect = this.rowsPerPage;
+
+    // Dialog accessors (restored from historical a10cde4; UI-unverified)
+    this.addAssetToggle = this.technicalTab.getByRole("button", {
+      name: /add\s+(new\s+)?(technical\s+)?asset/i,
+    });
+
+    this.addAssetMenuItem = this.page.getByRole("button", {
+      name: "Add Asset",
+      exact: true,
+    });
+
+    this.bulkUploadMenuItem = page.getByRole("button", {
+      name: "Bulk Upload Assets",
+      exact: true,
+    });
   }
 
   // ---------- Helpers ----------
@@ -84,8 +113,10 @@ class TechnicalAssetPage {
 
     await combobox.click();
 
-    const exactOption = this.page.getByRole("option", {
-      name: new RegExp(String.raw`^\s*${escapeRegExp(text)}\s*$`, "i"),
+    // Custom filter dropdown items expose the checkbox role.
+    const exactOption = this.technicalTab.getByRole("checkbox", {
+      name: text,
+      exact: true,
     });
 
     await expect(exactOption).toBeVisible();
@@ -234,6 +265,15 @@ class TechnicalAssetPage {
     await this.waitForTableState({ allowEmpty: true });
   }
 
+  // Spec-called accessor (restored from a10cde4; UI-unverified):
+  // returns the selected-value element for a given filter chip label.
+  selectedFilterValue(label) {
+    return this.technicalTab
+      .locator("strong")
+      .filter({ hasText: label })
+      .locator("..");
+  }
+
   // ---------- Search ----------
 
   async searchAsset(assetCode) {
@@ -368,6 +408,307 @@ class TechnicalAssetPage {
     await this.selectFromCombobox(this.rowsPerPage, value);
 
     await this.waitForTableState({ allowEmpty: true });
+  }
+
+  // Spec-called pagination aliases (restored from a10cde4; delegate to the
+  // current assertion-rich implementations so behavior is preserved).
+  async clickNextPage() {
+    await this.goToNextPage();
+  }
+
+  async clickPreviousPage() {
+    await this.goToPreviousPage();
+  }
+
+  // ---------- Dialog accessors (restored from a10cde4; UI-unverified) ----------
+
+  dialog() {
+    return this.page.getByRole("dialog").last();
+  }
+
+  formSelect(index) {
+    return this.dialog().locator("select").nth(index);
+  }
+
+  assetTypeSelect() {
+    return this.formSelect(0);
+  }
+
+  locationSelect() {
+    return this.formSelect(1);
+  }
+
+  statusSelect() {
+    return this.formSelect(2);
+  }
+
+  saveButton() {
+    return this.dialog().getByRole("button", {
+      name: "Save",
+      exact: true,
+    });
+  }
+
+  addButton() {
+    return this.dialog().getByRole("button", {
+      name: "Add",
+      exact: true,
+    });
+  }
+
+  cancelButton() {
+    return this.dialog().getByRole("button", {
+      name: "Cancel",
+      exact: true,
+    });
+  }
+
+  modelInput() {
+    return this.dialog().getByPlaceholder("Enter Model Name");
+  }
+
+  storageInput() {
+    return this.dialog().getByPlaceholder("Enter Storage");
+  }
+
+  osInput() {
+    return this.dialog().getByPlaceholder("Enter OS");
+  }
+
+  ramInput() {
+    return this.dialog().getByPlaceholder("Enter RAM size");
+  }
+
+  processorInput() {
+    return this.dialog().getByPlaceholder("Enter Processor Details");
+  }
+
+  purchaseAmountInput() {
+    return this.dialog().getByPlaceholder("Enter Purchase Amount");
+  }
+
+  purchaseDateInput() {
+    return this.dialog().locator('input[type="date"]');
+  }
+
+  assetCodeInput() {
+    return this.dialog().getByPlaceholder("Auto-generated");
+  }
+
+  remarksInput() {
+    return this.dialog().getByPlaceholder("Additional notes about the asset");
+  }
+
+  // ---------- Add / bulk-upload form (restored from a10cde4; UI-unverified) ----------
+
+  async openAddAssetForm() {
+    await expect(this.addAssetButton).toBeVisible();
+    await expect(this.addAssetButton).toBeEnabled();
+
+    await this.addAssetButton.click();
+
+    await expect(this.addAssetMenuItem).toBeVisible();
+    await this.addAssetMenuItem.click();
+
+    await expect(this.dialog()).toContainText("Add New Asset");
+  }
+
+  async openBulkUploadForm() {
+    await expect(this.addAssetButton).toBeVisible();
+    await expect(this.addAssetButton).toBeEnabled();
+
+    await this.addAssetButton.click();
+
+    await expect(this.bulkUploadMenuItem).toBeVisible();
+    await this.bulkUploadMenuItem.click();
+
+    await expect(this.dialog()).toContainText("Bulk Upload Assets");
+  }
+
+  async verifyAssetFormFields({ edit = false } = {}) {
+    const expectedTitle = edit ? "Edit Asset" : "Add New Asset";
+
+    await expect(this.dialog()).toContainText(expectedTitle);
+
+    await expect(this.formSelect(0)).toBeVisible();
+
+    await expect(
+      this.dialog().getByPlaceholder("Auto-generated"),
+    ).toBeVisible();
+
+    await expect(
+      this.dialog().getByPlaceholder("Enter Model Name"),
+    ).toBeVisible();
+
+    await expect(this.dialog().getByPlaceholder("Enter Storage")).toBeVisible();
+
+    await expect(this.dialog().getByPlaceholder("Enter OS")).toBeVisible();
+
+    await expect(
+      this.dialog().getByPlaceholder("Enter RAM size"),
+    ).toBeVisible();
+
+    await expect(
+      this.dialog().getByPlaceholder("Enter Processor Details"),
+    ).toBeVisible();
+
+    await expect(
+      this.dialog().getByPlaceholder("Enter Purchase Amount"),
+    ).toBeVisible();
+
+    await expect(this.dialog().locator('input[type="date"]')).toBeVisible();
+
+    await expect(this.formSelect(1)).toBeVisible();
+    await expect(this.formSelect(2)).toBeVisible();
+
+    await expect(
+      this.dialog().getByPlaceholder("Additional notes about the asset"),
+    ).toBeVisible();
+  }
+
+  async fillValidAssetData({
+    assetType,
+    model,
+    storage,
+    os,
+    ram,
+    processor,
+    purchaseAmount,
+    purchaseDate,
+    location,
+    status,
+    remarks,
+  }) {
+    await this.assetTypeSelect().selectOption({
+      label: assetType,
+    });
+
+    await this.modelInput().fill(model);
+    await this.storageInput().fill(storage);
+    await this.osInput().fill(os);
+    await this.ramInput().fill(ram);
+    await this.processorInput().fill(processor);
+    await this.purchaseAmountInput().fill(String(purchaseAmount));
+    await this.purchaseDateInput().fill(purchaseDate);
+
+    await this.locationSelect().selectOption({
+      label: location,
+    });
+
+    await this.statusSelect().selectOption({
+      label: status,
+    });
+
+    await this.remarksInput().fill(remarks);
+  }
+
+  // Object-form file input to match the spec's call:
+  // chooseBulkUploadFile({ name, mimeType, buffer })
+  async chooseBulkUploadFile({ name, mimeType, buffer }) {
+    await this.dialog()
+      .locator('input[type="file"]')
+      .setInputFiles({
+        name,
+        mimeType,
+        buffer,
+      });
+
+    await expect(
+      this.dialog().getByRole("button", {
+        name: "Upload",
+        exact: true,
+      }),
+    ).toBeEnabled();
+  }
+
+  async cancelDialog() {
+    await this.cancelButton().click();
+    await expect(this.dialog()).toBeHidden();
+  }
+
+  async clickSave() {
+    await this.saveButton().click();
+  }
+
+  async clickAdd() {
+    await this.addButton().click();
+  }
+
+  async clearRequiredEditField() {
+    await this.modelInput().clear();
+  }
+
+  async clearRequiredAddFields() {
+    await this.modelInput().clear();
+  }
+
+  async enterNegativePurchaseAmount() {
+    await this.purchaseAmountInput().fill("-1");
+  }
+
+  async enterFuturePurchaseDate() {
+    const futureDate = new Date();
+
+    futureDate.setDate(futureDate.getDate() + 30);
+
+    const year = futureDate.getFullYear();
+    const month = String(futureDate.getMonth() + 1).padStart(2, "0");
+    const day = String(futureDate.getDate()).padStart(2, "0");
+
+    await this.purchaseDateInput().fill(`${year}-${month}-${day}`);
+  }
+
+  async enterAssetDataForCancel() {
+    await this.modelInput().fill("Cancel Test Asset");
+    await this.storageInput().fill("500GB");
+  }
+
+  async verifyDialogRemainsOpen() {
+    await expect(this.dialog()).toBeVisible();
+  }
+
+  async closeDialog() {
+    await this.dialog()
+      .getByRole("button", {
+        name: "Close",
+      })
+      .first()
+      .click();
+
+    await expect(this.dialog()).toBeHidden();
+  }
+
+  // ---------- Details / history dialogs (restored from a10cde4; UI-unverified) ----------
+
+  async verifyAssetDetails(assetCode) {
+    await expect(this.dialog()).toContainText("Asset Details");
+    await expect(this.dialog()).toContainText(assetCode);
+
+    const fields = [
+      "Asset Code",
+      "Asset Type",
+      "Environment",
+      "Data Classification",
+      "Model",
+      "Storage",
+      "Operating System",
+      "RAM",
+      "Processor",
+      "Price",
+      "Purchase Date",
+      "Status",
+      "Remarks",
+      "Location",
+    ];
+
+    await Promise.all(
+      fields.map((field) => expect(this.dialog()).toContainText(field)),
+    );
+  }
+
+  async verifyHistory() {
+    await expect(this.dialog()).toContainText("Asset History");
+    await expect(this.dialog().getByRole("list")).toBeVisible();
   }
 }
 

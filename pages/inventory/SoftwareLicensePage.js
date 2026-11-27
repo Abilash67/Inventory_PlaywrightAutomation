@@ -54,18 +54,18 @@ class SoftwareLicensePage {
     await expect(this.licenseTab).toBeVisible();
     await expect(this.licenseTable).toBeVisible();
 
-    for (const header of [
+    await Promise.all([
       "Software Name",
       "Software Code",
       "Expiration Date",
       "Actions",
-    ]) {
-      await expect(
+    ].map((header) =>
+      expect(
         this.licenseTable.getByRole("columnheader", {
           name: new RegExp(header),
         }),
-      ).toBeVisible();
-    }
+      ).toBeVisible(),
+    ));
 
     await expect(this.rows().first()).toBeVisible();
   }
@@ -136,7 +136,7 @@ class SoftwareLicensePage {
   async verifyLicenseDetails() {
     await expect(this.dialog()).toContainText("License Details");
 
-    for (const field of [
+    await expect(this.dialog()).toContainText([
       "Software Name",
       "Software Code",
       "Software License Key",
@@ -145,9 +145,7 @@ class SoftwareLicensePage {
       "Expiration Date",
       "Remarks",
       "Admin Email",
-    ]) {
-      await expect(this.dialog()).toContainText(field);
-    }
+    ]);
   }
 
   async verifyLicenseForm({ edit = false } = {}) {

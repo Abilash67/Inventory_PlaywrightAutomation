@@ -1,4 +1,4 @@
-const { test, expect } = require("../../fixtures/appFixtures");
+const { test, expect } = require("../../fixtures/test-data");
 
 test.describe("Inventory - Technical Assets", () => {
   test.beforeEach(async ({ page, inventoryPage }) => {
@@ -24,7 +24,12 @@ test.describe("Inventory - Technical Assets", () => {
 
   test("displays the Technical Assets table @smoke", async ({
     technicalAssetPage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-01",
+    });
+
     await technicalAssetPage.verifyTechnicalAssetTable();
 
     await expect(technicalAssetPage.pageIndicator).toBeVisible();
@@ -38,7 +43,12 @@ test.describe("Inventory - Technical Assets", () => {
 
   test("applies multiple filters simultaneously", async ({
     technicalAssetPage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-05",
+    });
+
     await technicalAssetPage.filterByAssetType("Desktop");
 
     await technicalAssetPage.filterByStatus("Available");
@@ -83,7 +93,12 @@ test.describe("Inventory - Technical Assets", () => {
 
   test("displays no results for a non-matching search", async ({
     technicalAssetPage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-05",
+    });
+
     await technicalAssetPage.searchAsset("NON_EXISTING_ASSET_99999");
 
     await expect(
@@ -95,7 +110,12 @@ test.describe("Inventory - Technical Assets", () => {
 
   test("clears search and restores the table", async ({
     technicalAssetPage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-05",
+    });
+
     // Make sure the initial table has actually rendered before
     // capturing the expected row count.
     await technicalAssetPage.waitForTableRows();
@@ -172,7 +192,12 @@ test.describe("Inventory - Technical Assets", () => {
   test("opens asset details, edit form, and history", async ({
     page,
     technicalAssetPage,
-  }) => {
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-04",
+    });
+
     const assetCode = "TV-DT-6863";
 
     await technicalAssetPage.viewAsset(assetCode);
@@ -233,26 +258,28 @@ test.describe("Inventory - Technical Assets", () => {
 
   test("adds a valid Technical Asset and verifies the created record", async ({
     technicalAssetPage,
-  }) => {
-    const testData = {
-      assetType: "Desktop",
-      model: "Phase1 Test Desktop",
-      storage: "512GB",
-      os: "Windows 11",
-      ram: "16GB",
-      processor: "Intel Core i5",
-      purchaseAmount: "50000",
-      purchaseDate: "2026-09-01",
-      location: "Kochi",
-      status: "Available",
-      remarks: "Phase 1 automation test asset",
-    };
+    testData,
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: "requirement",
+      description: "PR-INV-04",
+    });
+
+    const assetData = testData.buildRecord(
+      testData.get("technical-asset.json", "newAssetTemplate"),
+      {
+        model: testData.uniqueValue(
+          "Phase1 Test Desktop",
+          testInfo.workerIndex,
+        ),
+      },
+    );
 
     await technicalAssetPage.openAddAssetForm();
 
     await technicalAssetPage.verifyAssetFormFields();
 
-    await technicalAssetPage.fillValidAssetData(testData);
+    await technicalAssetPage.fillValidAssetData(assetData);
 
     const generatedAssetCode = await technicalAssetPage
       .assetCodeInput()
@@ -274,26 +301,26 @@ test.describe("Inventory - Technical Assets", () => {
       .toBe(1);
 
     await technicalAssetPage.verifyAssetRow(generatedAssetCode, [
-      testData.assetType,
-      testData.location,
-      testData.status,
+      assetData.assetType,
+      assetData.location,
+      assetData.status,
     ]);
 
     await technicalAssetPage.viewAsset(generatedAssetCode);
 
     await technicalAssetPage.verifyAssetDetails(generatedAssetCode);
 
-    await expect(technicalAssetPage.dialog()).toContainText(testData.model);
+    await expect(technicalAssetPage.dialog()).toContainText(assetData.model);
 
-    await expect(technicalAssetPage.dialog()).toContainText(testData.storage);
+    await expect(technicalAssetPage.dialog()).toContainText(assetData.storage);
 
-    await expect(technicalAssetPage.dialog()).toContainText(testData.os);
+    await expect(technicalAssetPage.dialog()).toContainText(assetData.os);
 
-    await expect(technicalAssetPage.dialog()).toContainText(testData.ram);
+    await expect(technicalAssetPage.dialog()).toContainText(assetData.ram);
 
-    await expect(technicalAssetPage.dialog()).toContainText(testData.processor);
+    await expect(technicalAssetPage.dialog()).toContainText(assetData.processor);
 
-    await expect(technicalAssetPage.dialog()).toContainText(testData.remarks);
+    await expect(technicalAssetPage.dialog()).toContainText(assetData.remarks);
   });
 
   // ============================================================
