@@ -15,8 +15,8 @@ npm test
 # Run tests in headed mode (visual browser)
 npm run test:headed
 
-# Run only smoke tests (marked with @smoke tag)
-npx playwright test --grep "@smoke"
+# Run only Chromium smoke tests (the projects CI selects; @smoke tag)
+npx playwright test --project=inventory --project=login --project=dashboard --project=logout --grep "@smoke"
 
 # Run specific test file
 npx playwright test tests/authentication/login.spec.js
@@ -24,6 +24,10 @@ npx playwright test tests/authentication/login.spec.js
 # Run specific module tests
 npm run test:authentication
 npm run test:inventory
+
+# Chromium-only execution (full run / smoke run; see Browser Execution Policy)
+npm run test:chromium
+npm run test:chromium:smoke
 
 # Open HTML report
 npm run report
@@ -38,10 +42,19 @@ npm run codegen
 |----------|-------------|
 | TEST_ENV | Environment: qa, staging, production |
 | BASE_URL | Override base URL |
-| TEST_USER_EMAIL | Login email (or use test-data/loginData.json) |
+| TEST_USER_EMAIL | Login email |
 | TEST_USER_PASSWORD | Login password |
 | HEADLESS | Run in headless mode |
 | CI | Enables 2 retries, forbids test.only |
+
+### CI
+
+`.github/workflows/playwright.yml` defines two jobs:
+
+- `framework-only` — runs on every push/PR: `npm ci`, ESLint, test discovery, config sanity check. No application access or credentials required.
+- `smoke-chromium` — gated by the repository variable `RUN_AUTHENTICATED_SMOKE` (GitHub does not expose the `secrets` context in job-level conditions) and by the fork guard. Runs the four Chromium smoke projects (`inventory`, `login`, `dashboard`, `logout`) with `--grep "@smoke"`. Skipped (never failed) when the switch is off or on fork PRs. Requires the repository secrets `TEST_USER_EMAIL` and `TEST_USER_PASSWORD`, which are withheld from fork pull requests.
+
+Local smoke command: `npx playwright test --project=inventory --project=login --project=dashboard --project=logout --grep "@smoke"`
 
 ## Architecture
 
@@ -61,9 +74,16 @@ Tests run in dependency order via project configuration:
 2. Feature projects (login, dashboard, inventory, etc.) - depend on setup
 3. `logout-*` projects - depend on setup
 
+### Browser Execution Policy
+
+- Chromium is the current supported execution target. Use the `test:chromium` and `test:chromium:smoke` npm scripts for execution.
+- Firefox and WebKit execution are excluded from the current scope. Their project definitions remain in `playwright.config.js` untouched, for possible future re-enabling.
+- Do not introduce cross-browser testing unless the project owner explicitly changes the scope.
+- The overall automation priority is complete Inventory module/workflow coverage before detailed test-case expansion.
+
 ### Credentials
 
-Credentials are loaded from `config/credentials.js`, falling back to `test-data/loginData.json` if env vars are not set.
+Credentials are loaded from `config/credentials.js`, which reads `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` from environment variables only. The previous JSON fallback (`test-data/loginData.json`) has been removed and the file is now untracked.
 
 ## Key Patterns
 

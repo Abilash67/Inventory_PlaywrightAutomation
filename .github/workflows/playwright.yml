@@ -1,27 +1,89 @@
 name: Playwright Tests
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master, development]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master, development]
+
 jobs:
-  test:
-    timeout-minutes: 60
+  # ======================================================================
+  # Framework-only validation: no Inventory application access and no
+  # credentials required. Test discovery does not prove runtime success.
+  # ======================================================================
+  framework-only:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
+
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
-    - name: Install dependencies
-      run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
-    - name: Run Playwright tests
-      run: npx playwright test
-    - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-report
-        path: playwright-report/
-        retention-days: 30
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint
+        run: npx eslint .
+
+      - name: Playwright test discovery
+        run: npx playwright test --list
+
+      - name: Configuration sanity check
+        run: |
+          node -e "const c = require('./playwright.config.js'); const projects = c.projects.map((p) => p.name); if (!projects.includes('setup')) throw new Error('setup project missing'); console.log('projects:', projects.length, 'setup present:', true);"
+
+      - name: Validate inventory requirement traceability
+        run: node scripts/validate-traceability.js
+
+  # ======================================================================
+  # Authenticated Chromium smoke tests.
+  # Requires repository secrets TEST_USER_EMAIL and TEST_USER_PASSWORD.
+  # The job runs only when RUN_AUTHENTICATED_SMOKE is set to "true".
+  # Pull requests from forks are excluded.
+  # ======================================================================
+  smoke-chromium:
+    timeout-minutes: 60
+
+    if: ${{ vars['RUN_AUTHENTICATED_SMOKE'] == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork != true) }}
+
+    runs-on: ubuntu-latest
+
+    env:
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+      HEADLESS: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install chromium --with-deps
+
+      - name: Run Chromium smoke tests
+        run: npx playwright test --project=inventory --project=login --project=dashboard --project=logout --grep "@smoke" --retries=1
+
+      - name: Upload Playwright HTML report
+        uses: actions/upload-artifact@v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+      - name: Upload failure artifacts
+        uses: actions/upload-artifact@v4.6.2
+        if: ${{ failure() }}
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 30
