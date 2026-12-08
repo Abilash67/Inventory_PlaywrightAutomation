@@ -1,11 +1,37 @@
 # Playwright
 node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
+test-results/
+playwright-report/
+playwright-report.zip
+blob-report/
+playwright/.cache/
+playwright/.auth/
 
-# Allure
-/allure-results/
-/allure-report/
+allure-results/
+allure-report/
+screenshots/
+
+# Authentication and local configuration
+auth/auth.json
+.env
+.env.*
+# Placeholder template only (no secrets): tracked so contributors know what to set
+!.env.example
+
+# Coverage and logs
+coverage/
+*.log
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local authentication and generated artifacts
+dist/
+
+# Obsolete credential file (previously leaked in public history; untracked)
+test-data/loginData.json
+
+# Personal Claude Code configuration (local skills; never committed)
+.claude/

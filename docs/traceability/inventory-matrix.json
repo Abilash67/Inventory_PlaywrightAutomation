@@ -1,0 +1,560 @@
+{
+  "schemaVersion": 1,
+  "module": "inventory",
+  "baselineCommit": "9b8de8c",
+  "testIdentity": "specPath::literalTestTitle",
+  "annotationPolicy": "Source requirement annotations are report-facing projections of this matrix. This matrix is the single authoritative requirement mapping; any matrix/source disagreement fails traceability validation and is never auto-reconciled.",
+  "specOrder": [
+    "tests/inventory/technical-asset.spec.js",
+    "tests/inventory/software-license.spec.js",
+    "tests/inventory/infrastructure-asset.spec.js",
+    "tests/inventory/technical-asset-selfheal-pilot.spec.js"
+  ],
+  "requirements": [
+    {
+      "id": "PR-INV-01",
+      "description": "Authorised users shall be able to access Technical Assets.",
+      "brdStatus": "baseline",
+      "userStoryId": null,
+      "testCaseIds": [],
+      "coverageStatus": "partially-covered",
+      "gaps": [
+        {
+          "aspect": "role-permitted",
+          "status": "uncovered",
+          "expectedBehaviour": "needs-clarification",
+          "dependsOn": ["BC-01"]
+        }
+      ],
+      "businessDependencies": ["BC-01"]
+    },
+    {
+      "id": "PR-INV-02",
+      "description": "Authorised users shall be able to access Software Licenses.",
+      "brdStatus": "baseline",
+      "userStoryId": null,
+      "testCaseIds": [],
+      "coverageStatus": "partially-covered",
+      "gaps": [
+        {
+          "aspect": "role-permitted",
+          "status": "uncovered",
+          "expectedBehaviour": "needs-clarification",
+          "dependsOn": ["BC-01"]
+        }
+      ],
+      "businessDependencies": ["BC-01"]
+    },
+    {
+      "id": "PR-INV-03",
+      "description": "Authorised users shall be able to access Infrastructure Assets.",
+      "brdStatus": "baseline",
+      "userStoryId": null,
+      "testCaseIds": [],
+      "coverageStatus": "partially-covered",
+      "gaps": [
+        {
+          "aspect": "role-permitted",
+          "status": "uncovered",
+          "expectedBehaviour": "needs-clarification",
+          "dependsOn": ["BC-01"]
+        }
+      ],
+      "businessDependencies": ["BC-01"]
+    },
+    {
+      "id": "PR-INV-04",
+      "description": "Inventory records shall support actions (add, view, edit, remove) permitted for the logged-in user.",
+      "brdStatus": "baseline",
+      "userStoryId": null,
+      "testCaseIds": [],
+      "coverageStatus": "partially-covered",
+      "coverageByAction": {
+        "add": "Direct evidence for Technical Assets (#9) and Infrastructure Assets (#41); Software Licenses add has no current evidence (skipped #26).",
+        "view": "Partial (#7, #20, #39) - field labels verified, values not re-asserted.",
+        "edit": "Partial for Software Licenses (#27) - record reachability after save; changed value not re-asserted. IA edit persistence is covered by #42 (the test creates its own record and re-asserts the changed remarks value). TA edit persistence not covered.",
+        "remove": "Not covered in all three modules; expected behaviour needs clarification (BC-03). No destructive test designed or executed.",
+        "role-permitted": "Uncovered; role-permission matrix unresolved (BC-01). A single configured session is not proof of role-based authorisation."
+      },
+      "gaps": [
+        {
+          "aspect": "remove",
+          "status": "not-covered",
+          "expectedBehaviour": "needs-clarification",
+          "dependsOn": ["BC-03"],
+          "note": "Asset lifecycle unresolved; retained in the matrix, not dropped."
+        },
+        { "aspect": "edit-persist-technical-assets", "status": "not-covered" },
+        { "aspect": "edit-persist-infrastructure-assets", "status": "covered", "note": "Covered by #42 (edits an infrastructure asset and verifies persistence): the test creates its own record and re-asserts the changed remarks value. First execution still pending (authentication blocked)." },
+        {
+          "aspect": "edit-value-reassertion",
+          "status": "partial",
+          "note": "#27 proves the record is reachable after saving; it does not re-assert the changed remarks value."
+        },
+        {
+          "aspect": "add-software-licenses",
+          "status": "no-current-evidence",
+          "note": "Skipped #26: the application does not reliably expose the generated license key, so persistence cannot be asserted."
+        },
+        {
+          "aspect": "role-permitted",
+          "status": "uncovered",
+          "expectedBehaviour": "needs-clarification",
+          "dependsOn": ["BC-01"]
+        }
+      ],
+      "businessDependencies": ["BC-01", "BC-03", "BC-04"]
+    },
+    {
+      "id": "PR-INV-05",
+      "description": "Search, filtering and record actions shall operate on expected inventory records.",
+      "brdStatus": "baseline",
+      "userStoryId": null,
+      "testCaseIds": [],
+      "coverageStatus": "partially-covered",
+      "gaps": [
+        {
+          "aspect": "filtering-software-licenses",
+          "status": "partial",
+          "note": "First-row-only assertions (#17, #33), not all-row correctness."
+        },
+        { "aspect": "filtering-infrastructure-assets", "status": "absent" },
+        {
+          "aspect": "sorting-and-pagination",
+          "status": "out-of-requirement-wording",
+          "note": "The requirement names only 'search, filtering and record actions'. Sorting (#22) and pagination (#5, #6, #19, #38) are recorded as supporting tests; promotable only if the business confirms scope."
+        }
+      ],
+      "businessDependencies": []
+    },
+    {
+      "id": "PR-INV-06",
+      "description": "Software licence expiry information shall be displayed and expired licences shall be identifiable.",
+      "brdStatus": "to-confirm",
+      "userStoryId": null,
+      "testCaseIds": [],
+      "coverageStatus": "no-approved-coverage",
+      "note": "Provisional relationships only. No requirement annotations while To Confirm. Promote to active coverage only after BC-02 is resolved.",
+      "gaps": [
+        {
+          "aspect": "approval",
+          "status": "not-received",
+          "dependsOn": ["BC-02"]
+        },
+        {
+          "aspect": "expired-identifiable",
+          "status": "vacuous",
+          "note": "#34/#35 pass without positive expired-record evidence when no expired data exists; no seeded expired data."
+        }
+      ],
+      "businessDependencies": ["BC-02"]
+    }
+  ],
+  "mappings": [
+    {
+      "decl": 1,
+      "testKey": "tests/inventory/technical-asset.spec.js::displays the Technical Assets table @smoke",
+      "spec": "tests/inventory/technical-asset.spec.js",
+      "testTitle": "displays the Technical Assets table @smoke",
+      "requirementIds": ["PR-INV-01"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Technical Assets tabpanel + table + all 5 column headers (Asset Code/Type/Location/Status/Actions) + row count > 0 + page indicator visible.",
+      "limitations": [
+        "Proves access for the single configured session only; the 'authorised users' role clause is untested (BC-01).",
+        "No unauthorised-access negative exists."
+      ],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 2,
+      "testKey": "tests/inventory/technical-asset.spec.js::applies multiple filters simultaneously",
+      "spec": "tests/inventory/technical-asset.spec.js",
+      "testTitle": "applies multiple filters simultaneously",
+      "requirementIds": ["PR-INV-05"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Applies Asset Type=Desktop + Status=Available + Location=Kochi, asserts each selected filter chip value, then asserts every rendered row contains all three values.",
+      "limitations": ["Data-dependent: QA data must contain Desktop/Available/Kochi combinations."],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 3,
+      "testKey": "tests/inventory/technical-asset.spec.js::displays no results for a non-matching search",
+      "spec": "tests/inventory/technical-asset.spec.js",
+      "testTitle": "displays no results for a non-matching search",
+      "requirementIds": ["PR-INV-05"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Searches 'NON_EXISTING_ASSET_99999' and asserts the terminal 'No records found.' state.",
+      "limitations": ["Single no-match value."],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 4,
+      "testKey": "tests/inventory/technical-asset.spec.js::clears search and restores the table",
+      "spec": "tests/inventory/technical-asset.spec.js",
+      "testTitle": "clears search and restores the table",
+      "requirementIds": ["PR-INV-05"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Searches the live record TV-DT-6863 (exactly 1 row), clears the search, and polls until the original row count is restored with the 'Page 1' indicator.",
+      "limitations": ["Hardcoded live record TV-DT-6863; no data setup or teardown."],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 7,
+      "testKey": "tests/inventory/technical-asset.spec.js::opens asset details, edit form, and history",
+      "spec": "tests/inventory/technical-asset.spec.js",
+      "testTitle": "opens asset details, edit form, and history",
+      "requirementIds": ["PR-INV-04"],
+      "secondaryRequirementIds": ["PR-INV-05"],
+      "strength": "partial",
+      "assertionEvidence": "For TV-DT-6863: details dialog asserts 15 field labels + asset code (view); edit form opened then cancelled (edit-open, not persisted); history view shows 'Asset added to inventory'.",
+      "limitations": [
+        "View: field labels verified, values not checked.",
+        "Edit: not persisted (cancelled); cancellation does not prove discard.",
+        "Hardcoded live record TV-DT-6863.",
+        "PR-INV-05 secondary relationship is explanatory only (record actions on an expected record); it is not annotated."
+      ],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 9,
+      "testKey": "tests/inventory/technical-asset.spec.js::adds a valid Technical Asset and verifies the created record",
+      "spec": "tests/inventory/technical-asset.spec.js",
+      "testTitle": "adds a valid Technical Asset and verifies the created record",
+      "requirementIds": ["PR-INV-04"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Fills the add form (unique model value), captures the generated asset code (polled non-empty), submits, asserts the dialog closed, searches the generated code (count == 1), verifies row values (type/location/status) and detail fields (model/storage/OS/RAM/processor/remarks).",
+      "limitations": ["Creates 1 real QA record per passing run; no cleanup or teardown exists."],
+      "recordSideEffect": "creates-1-record",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 17,
+      "testKey": "tests/inventory/software-license.spec.js::displays and filters the Software Licenses table @smoke",
+      "spec": "tests/inventory/software-license.spec.js",
+      "testTitle": "displays and filters the Software Licenses table @smoke",
+      "requirementIds": ["PR-INV-02", "PR-INV-05"],
+      "secondaryRequirementIds": [],
+      "strength": "mixed",
+      "strengthByRequirement": { "PR-INV-02": "direct", "PR-INV-05": "partial" },
+      "assertionEvidence": "beforeEach: Software Licenses tab + table + 4 column headers (incl. 'Expiration Date') + first row (PR-INV-02 access, direct). Body: software filter -> first row contains 'Operating System'; status 'In Use' filter -> first row visible (PR-INV-05 filtering, partial).",
+      "limitations": [
+        "Filter correctness is asserted on the first row only, not all rows.",
+        "Role clause untested (BC-01).",
+        "The 'Expiration Date' column assertion is an expiry-display observation only; PR-INV-06 remains To Confirm (see provisional)."
+      ],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 2
+    },
+    {
+      "decl": 18,
+      "testKey": "tests/inventory/software-license.spec.js::searches licenses and shows no matching record for invalid input",
+      "spec": "tests/inventory/software-license.spec.js",
+      "testTitle": "searches licenses and shows no matching record for invalid input",
+      "requirementIds": ["PR-INV-05"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Reads the first row's software code (dynamic), searches it and asserts exactly 1 matching row; searches 'NON_EXISTENT_LICENSE_999999' and asserts the no-results state.",
+      "limitations": [],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 20,
+      "testKey": "tests/inventory/software-license.spec.js::opens license details and edit form",
+      "spec": "tests/inventory/software-license.spec.js",
+      "testTitle": "opens license details and edit form",
+      "requirementIds": ["PR-INV-04"],
+      "secondaryRequirementIds": [],
+      "strength": "partial",
+      "assertionEvidence": "License details dialog asserts 8 field labels incl. 'Software License Key' and 'Expiration Date' (view); edit form opened ('Update'/'Save' visible) then cancelled (edit-open, not persisted).",
+      "limitations": [
+        "View: labels verified, values not checked.",
+        "Edit: not persisted (cancelled).",
+        "'Expiration Date' detail assertion is an expiry-display observation only; PR-INV-06 remains To Confirm (see provisional)."
+      ],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 23,
+      "testKey": "tests/inventory/software-license.spec.js::shows empty state when search yields no results",
+      "spec": "tests/inventory/software-license.spec.js",
+      "testTitle": "shows empty state when search yields no results",
+      "requirementIds": ["PR-INV-05"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Searches 'NON_EXISTENT_LICENSE_ZZZZZ' and asserts the empty state; searches with an empty value and asserts the first row is restored.",
+      "limitations": [],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 27,
+      "testKey": "tests/inventory/software-license.spec.js::edits a software license and verifies persistence",
+      "spec": "tests/inventory/software-license.spec.js",
+      "testTitle": "edits a software license and verifies persistence",
+      "requirementIds": ["PR-INV-04"],
+      "secondaryRequirementIds": [],
+      "strength": "partial",
+      "assertionEvidence": "Changes the first license's remarks, saves via the Update button, asserts the dialog closed, re-searches the software code and asserts the record is still found.",
+      "limitations": [
+        "Persistence is evidenced by record reachability only; the changed remarks value is not re-asserted.",
+        "Updates an existing QA record; result is order-dependent on the first row."
+      ],
+      "recordSideEffect": "updates-1-record",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 33,
+      "testKey": "tests/inventory/software-license.spec.js::verifies active license records",
+      "spec": "tests/inventory/software-license.spec.js",
+      "testTitle": "verifies active license records",
+      "requirementIds": ["PR-INV-05"],
+      "secondaryRequirementIds": [],
+      "strength": "partial",
+      "assertionEvidence": "Applies the status filter 'In Use' and asserts the first row is visible.",
+      "limitations": ["First row only; does not assert every rendered row has status 'In Use'."],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 37,
+      "testKey": "tests/inventory/infrastructure-asset.spec.js::displays the Infrastructure Assets table and pagination state @smoke",
+      "spec": "tests/inventory/infrastructure-asset.spec.js",
+      "testTitle": "displays the Infrastructure Assets table and pagination state @smoke",
+      "requirementIds": ["PR-INV-03"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Infrastructure Assets table + 'Total Rows' indicator + row count > 0 + 'Page 1 of 1' + Prev/Next disabled.",
+      "limitations": [
+        "'Page 1 of 1' hardcodes a single-page dataset assumption.",
+        "Role clause untested (BC-01)."
+      ],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 39,
+      "testKey": "tests/inventory/infrastructure-asset.spec.js::opens infrastructure asset details and edit form",
+      "spec": "tests/inventory/infrastructure-asset.spec.js",
+      "testTitle": "opens infrastructure asset details and edit form",
+      "requirementIds": ["PR-INV-04"],
+      "secondaryRequirementIds": [],
+      "strength": "partial",
+      "assertionEvidence": "Details dialog asserts 4 labels + Close buttons (view); edit form asserts the 'Auto-generated' placeholder then cancels (edit-open, not persisted).",
+      "limitations": [
+        "View: labels verified, values not checked.",
+        "Edit: not persisted (cancelled); IA edit persistence is not covered."
+      ],
+      "recordSideEffect": "read-only",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 41,
+      "testKey": "tests/inventory/infrastructure-asset.spec.js::adds a valid infrastructure asset and verifies the created record",
+      "spec": "tests/inventory/infrastructure-asset.spec.js",
+      "testTitle": "adds a valid infrastructure asset and verifies the created record",
+      "requirementIds": ["PR-INV-04"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Fills the add form (Laptop/Kochi/Deployed + unique model value), polls the generated asset code non-empty, submits via 'Create', verifies the created row by code with expected values.",
+      "limitations": ["Creates 1 real QA record per passing run; no cleanup or teardown exists."],
+      "recordSideEffect": "creates-1-record",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    },
+    {
+      "decl": 42,
+      "testKey": "tests/inventory/infrastructure-asset.spec.js::edits an infrastructure asset and verifies persistence",
+      "spec": "tests/inventory/infrastructure-asset.spec.js",
+      "testTitle": "edits an infrastructure asset and verifies persistence",
+      "requirementIds": ["PR-INV-04"],
+      "secondaryRequirementIds": [],
+      "strength": "direct",
+      "assertionEvidence": "Creates its own Infrastructure Asset via the add workflow (unique model value), captures the application-generated asset code, opens that exact record with editAssetByCode, changes only the remarks value (fillInfrastructureAsset + updateInfrastructureAsset), asserts the edit dialog closed, reopens the same record, and re-asserts the persisted remarks value equals the entered value. Never touches a shared QA record.",
+      "limitations": [
+        "Creates 1 real QA record per passing run and then updates its own remarks; no cleanup or teardown exists.",
+        "Edit persistence is re-asserted by reopening the dialog and reading the remarks field, not by a dedicated table-column re-read.",
+        "Depends on the table's first column being the asset code (getFirstAssetCode) and the edit dialog repopulating the remarks field from the saved record; both are confirmed by the first execution."
+      ],
+      "recordSideEffect": "creates-1-record",
+      "executionState": "active",
+      "annotated": true,
+      "annotationCount": 1
+    }
+  ],
+  "gatedTests": [
+    {
+      "decl": 43,
+      "testKey": "tests/inventory/technical-asset-selfheal-pilot.spec.js::adds a Technical Asset through the self-healed Add submit control @selfheal-pilot",
+      "spec": "tests/inventory/technical-asset-selfheal-pilot.spec.js",
+      "testTitle": "adds a Technical Asset through the self-healed Add submit control @selfheal-pilot",
+      "requirementIds": ["PR-INV-04"],
+      "secondaryRequirementIds": [],
+      "strength": "direct-business",
+      "evidenceDimensions": ["business-add", "framework-self-heal"],
+      "gate": "RUN_SELFHEAL_PILOT=true",
+      "gateNote": "Evaluated at module load via strict string equality (=== \"true\"); 'TRUE', 'True', '1', empty or unset do not authorize. The @selfheal-pilot tag is a selector only, never an authorization. The suite registrar selects test.describe.skip by default, so no pilot test and no beforeEach hook ever runs when the flag is absent.",
+      "regressionEvidence": false,
+      "assertionEvidence": "Read-only duplicate guard -> form fill -> healAndAct on the Add submit control (primary only, no fallbacks, single execution) -> business postcondition: dialog closed + read-only search finds the created record + row visible -> healing record asserts attempts==1, outcome 'verified', healed==false, selected 'primary', failure==null -> verifyAssetRow field values.",
+      "limitations": [
+        "Execution-gated: skipped by default; not ordinary regression execution evidence.",
+        "Creates 1 real QA asset per passing run when enabled; no cleanup.",
+        "Business Add evidence and framework self-heal evidence are separate dimensions."
+      ],
+      "recordSideEffect": "creates-1-record-when-enabled",
+      "executionState": "gated",
+      "annotated": true,
+      "annotationCount": 1
+    }
+  ],
+  "supportingTests": [
+    { "decl": 5, "testKey": "tests/inventory/technical-asset.spec.js::changes rows per page", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "changes rows per page", "behaviorClass": "pagination", "reason": "Rows-per-page mechanics; pagination is not named in the PR-INV-05 wording. Promotable only if the business confirms scope.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 6, "testKey": "tests/inventory/technical-asset.spec.js::moves between asset pages using Previous and Next", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "moves between asset pages using Previous and Next", "behaviorClass": "pagination", "reason": "Previous/Next navigation; pagination is not named in the PR-INV-05 wording. Assumes at least two pages of data.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 8, "testKey": "tests/inventory/technical-asset.spec.js::opens the add asset form with all supported fields", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "opens the add asset form with all supported fields", "behaviorClass": "form-open", "reason": "Opens the Add form (title + 12 field placeholders) and cancels; opening a form is not Add evidence. No record is created.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 10, "testKey": "tests/inventory/technical-asset.spec.js::validates required field during Edit", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "validates required field during Edit", "behaviorClass": "validation-negative", "reason": "Clears a required field and asserts the dialog stays open; negative-path validation, not successful edit evidence.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 11, "testKey": "tests/inventory/technical-asset.spec.js::cancels Edit without saving", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "cancels Edit without saving", "behaviorClass": "cancellation", "reason": "Cancels an edit; cancellation is not successful edit evidence and does not re-verify the value was discarded.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 12, "testKey": "tests/inventory/technical-asset.spec.js::validates required fields during Add Asset", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "validates required fields during Add Asset", "behaviorClass": "validation-negative", "reason": "Clears required fields and asserts the dialog stays open; negative-path validation, not successful add evidence.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 13, "testKey": "tests/inventory/technical-asset.spec.js::validates negative Purchase Amount", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "validates negative Purchase Amount", "behaviorClass": "validation-negative-inferred", "reason": "Rejects a negative purchase amount; the rule is inferred from observed application behaviour, not stated in the BRD (BC-04).", "recordSideEffect": "read-only", "executionState": "active", "annotated": false, "businessDependencies": ["BC-04"] },
+    { "decl": 14, "testKey": "tests/inventory/technical-asset.spec.js::validates future Purchase Date", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "validates future Purchase Date", "behaviorClass": "validation-negative-inferred", "reason": "Rejects a future purchase date; the rule is inferred from observed application behaviour, not stated in the BRD (BC-04).", "recordSideEffect": "read-only", "executionState": "active", "annotated": false, "businessDependencies": ["BC-04"] },
+    { "decl": 15, "testKey": "tests/inventory/technical-asset.spec.js::cancels Add Asset without saving", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "cancels Add Asset without saving", "behaviorClass": "cancellation", "reason": "Cancels add and asserts no record exists; proving no record was created does not prove Add functionality.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 19, "testKey": "tests/inventory/software-license.spec.js::changes rows per page and exposes safe pagination controls", "spec": "tests/inventory/software-license.spec.js", "testTitle": "changes rows per page and exposes safe pagination controls", "behaviorClass": "pagination", "reason": "Rows-per-page + disabled Prev/Next; pagination is not named in the PR-INV-05 wording. Holds only if total rows <= 50.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 21, "testKey": "tests/inventory/software-license.spec.js::opens the Add License form with supported fields", "spec": "tests/inventory/software-license.spec.js", "testTitle": "opens the Add License form with supported fields", "behaviorClass": "form-open", "reason": "Opens the Add License form (title + fields) and cancels; opening a form is not Add evidence. No record is created.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 22, "testKey": "tests/inventory/software-license.spec.js::sorts the Software Licenses table by column header", "spec": "tests/inventory/software-license.spec.js", "testTitle": "sorts the Software Licenses table by column header", "behaviorClass": "sorting", "reason": "Asserts ascending/descending order of the name column; sorting is not named in the PR-INV-05 wording. Promotable only if the business confirms scope.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 28, "testKey": "tests/inventory/software-license.spec.js::keeps the form open when submitting an empty software license", "spec": "tests/inventory/software-license.spec.js", "testTitle": "keeps the form open when submitting an empty software license", "behaviorClass": "validation-negative", "reason": "Empty submission keeps the form open; negative-path validation, not successful add evidence.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 29, "testKey": "tests/inventory/software-license.spec.js::keeps the form open when invalid software license data is submitted", "spec": "tests/inventory/software-license.spec.js", "testTitle": "keeps the form open when invalid software license data is submitted", "behaviorClass": "validation-negative-inferred", "reason": "Invalid values (key, maxDevices, purchase>expiration, email) keep the form open; the values are implementation-inferred, not BRD-stated (BC-04).", "recordSideEffect": "read-only", "executionState": "active", "annotated": false, "businessDependencies": ["BC-04"] },
+    { "decl": 31, "testKey": "tests/inventory/software-license.spec.js::selects an existing software type in the Add License form", "spec": "tests/inventory/software-license.spec.js", "testTitle": "selects an existing software type in the Add License form", "behaviorClass": "field-selection", "reason": "Selects an existing software type and accepts a key value; field selection is not persisted Add evidence. No record is created.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 32, "testKey": "tests/inventory/software-license.spec.js::accepts the entered purchase and expiration dates in the Add License form", "spec": "tests/inventory/software-license.spec.js", "testTitle": "accepts the entered purchase and expiration dates in the Add License form", "behaviorClass": "value-entry", "reason": "Asserts entered date values are accepted by the form fields; acceptance only, no submit. The expiration-date aspect is recorded provisionally under PR-INV-06 (see provisional).", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 36, "testKey": "tests/inventory/software-license.spec.js::opens edit form for an existing license and supports status transition fields", "spec": "tests/inventory/software-license.spec.js", "testTitle": "opens edit form for an existing license and supports status transition fields", "behaviorClass": "edit-form", "reason": "Opens the edit form and asserts date fields + auto-renewal checkbox; form-shape only, no persisted edit.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 38, "testKey": "tests/inventory/infrastructure-asset.spec.js::changes the infrastructure rows per page control", "spec": "tests/inventory/infrastructure-asset.spec.js", "testTitle": "changes the infrastructure rows per page control", "behaviorClass": "pagination", "reason": "Rows-per-page control; pagination is not named in the PR-INV-05 wording. Relies on the 'Page 1 of 1' data assumption.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 40, "testKey": "tests/inventory/infrastructure-asset.spec.js::opens the Add Infrastructure Asset form with supported fields", "spec": "tests/inventory/infrastructure-asset.spec.js", "testTitle": "opens the Add Infrastructure Asset form with supported fields", "behaviorClass": "form-open", "reason": "Opens the Add Infrastructure form ('Add Company Asset' + fields) and cancels; opening a form is not Add evidence. No record is created.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false }
+  ],
+  "skippedTests": [
+    {
+      "decl": 26,
+      "testKey": "tests/inventory/software-license.spec.js::adds a valid software license and verifies persistence",
+      "spec": "tests/inventory/software-license.spec.js",
+      "testTitle": "adds a valid software license and verifies persistence",
+      "intendedRequirementIds": ["PR-INV-04"],
+      "skipReason": "NOSONAR S1607 - the application closes the dialog after creation but does not reliably expose the generated license key, so persistence cannot be asserted.",
+      "note": "Retained as metadata; no current execution evidence. No requirement annotation.",
+      "recordSideEffect": "none-currently",
+      "executionState": "skipped",
+      "annotated": false
+    },
+    {
+      "decl": 30,
+      "testKey": "tests/inventory/software-license.spec.js::rejects a duplicate license key",
+      "spec": "tests/inventory/software-license.spec.js",
+      "testTitle": "rejects a duplicate license key",
+      "intendedRequirementIds": ["PR-INV-04"],
+      "skipReason": "NOSONAR S1607 - an existing license key is not reliably exposed, preventing a deterministic duplicate-key case; the test also carries an internal conditional test.skip when the key is unavailable.",
+      "note": "Retained as metadata; no current execution evidence. No requirement annotation.",
+      "recordSideEffect": "none-currently",
+      "executionState": "skipped",
+      "annotated": false
+    }
+  ],
+  "unmappedTests": [
+    { "decl": 16, "testKey": "tests/inventory/technical-asset.spec.js::verifies the bulk upload template link and accepts an Excel file", "spec": "tests/inventory/technical-asset.spec.js", "testTitle": "verifies the bulk upload template link and accepts an Excel file", "reason": "Bulk upload (template link + file acceptance, no submit) is outside PR-INV-01..06; the bulk-upload requirement scope is To Confirm.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 24, "testKey": "tests/inventory/software-license.spec.js::supports keyboard tab navigation through the Add License dialog", "spec": "tests/inventory/software-license.spec.js", "testTitle": "supports keyboard tab navigation through the Add License dialog", "reason": "Keyboard focus containment; accessibility behaviour, not a BRD Inventory requirement.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false },
+    { "decl": 25, "testKey": "tests/inventory/software-license.spec.js::maintains visible layout across mobile, tablet, and desktop viewports", "spec": "tests/inventory/software-license.spec.js", "testTitle": "maintains visible layout across mobile, tablet, and desktop viewports", "reason": "Responsive layout across viewports; not a BRD Inventory requirement.", "recordSideEffect": "read-only", "executionState": "active", "annotated": false }
+  ],
+  "provisional": [
+    {
+      "requirementId": "PR-INV-06",
+      "brdStatus": "to-confirm",
+      "note": "Provisional relationships only. No requirement annotations while To Confirm. Promote to active coverage only after BC-02 is resolved.",
+      "dependsOn": ["BC-02"],
+      "mappings": [
+        {
+          "decl": 34,
+          "testKey": "tests/inventory/software-license.spec.js::verifies expired license records when available",
+          "spec": "tests/inventory/software-license.spec.js",
+          "testTitle": "verifies expired license records when available",
+          "strength": "vacuous-pass",
+          "assertionEvidence": "Filters rows by /Expired/; when expired data exists, asserts the first expired row is visible; otherwise passes via the no-results branch.",
+          "limitations": ["Passes without positive expired-record evidence when no expired data exists; no seeded expired data."],
+          "recordSideEffect": "read-only",
+          "executionState": "active",
+          "annotated": false
+        },
+        {
+          "decl": 35,
+          "testKey": "tests/inventory/software-license.spec.js::verifies non-expired license records when available",
+          "spec": "tests/inventory/software-license.spec.js",
+          "testTitle": "verifies non-expired license records when available",
+          "strength": "no-hard-assertion",
+          "assertionEvidence": "Reads the expiration column and collects non-expired rows; when none qualify the test performs no hard assertion.",
+          "limitations": ["Conditional pass path with no guaranteed assertion."],
+          "recordSideEffect": "read-only",
+          "executionState": "active",
+          "annotated": false
+        }
+      ],
+      "secondaryAspects": [
+        { "decl": 17, "aspect": "expiry-column-displayed", "note": "The 'Expiration Date' column is asserted by #17's table verification; observation only, not annotated." },
+        { "decl": 20, "aspect": "expiry-detail-displayed", "note": "'Expiration Date' appears in #20's details assertions; observation only, not annotated." },
+        { "decl": 32, "aspect": "expiry-field-exercised", "note": "#32 exercises the expiration date field on value entry; observation only, not annotated." }
+      ]
+    }
+  ],
+  "businessClarifications": [
+    { "id": "BC-01", "topic": "Role-permission matrix and undefined role names", "affects": ["PR-INV-01.role-permitted", "PR-INV-02.role-permitted", "PR-INV-03.role-permitted", "PR-INV-04.role-permitted"], "status": "open" },
+    { "id": "BC-02", "topic": "PR-INV-06 licence expiry approval and definition of expired", "affects": ["PR-INV-06"], "status": "open" },
+    { "id": "BC-03", "topic": "Remove/decommission lifecycle behaviour", "affects": ["PR-INV-04.remove"], "status": "open" },
+    { "id": "BC-04", "topic": "Intendedness of observed validation rules", "affects": ["decl:13", "decl:14", "decl:29"], "status": "open" }
+  ],
+  "expectedAnnotations": {
+    "annotatedDeclarations": 17,
+    "totalPushes": 18,
+    "pushesBySpec": {
+      "tests/inventory/technical-asset.spec.js": 6,
+      "tests/inventory/software-license.spec.js": 7,
+      "tests/inventory/infrastructure-asset.spec.js": 4,
+      "tests/inventory/technical-asset-selfheal-pilot.spec.js": 1
+    },
+    "directPushes": 12,
+    "partialPushes": 6,
+    "multiAnnotationDeclarations": [17]
+  }
+}

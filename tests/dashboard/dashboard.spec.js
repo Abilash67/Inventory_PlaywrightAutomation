@@ -1,43 +1,35 @@
 const { test } = require("@playwright/test");
 
-const LoginPage = require("../../pages/authentication/LoginPage");
 const DashboardPage = require("../../pages/dashboard/DashboardPage");
-
-const loginData = require("../../test-data/loginData.json");
-
 const { captureScreenshot } = require("../../utils/screenshotUtils");
 
-test("Dashboard Verification", async ({ page }) => {
-  const login = new LoginPage(page);
+test("Dashboard Verification @smoke", async ({ page }) => {
   const dashboard = new DashboardPage(page);
 
-  // 1. Open Application
-  await login.openApplication();
-
-  // 2. Login
-  await login.login(loginData.email, loginData.password);
-
-  // 3. Verify Dashboard
+  await page.goto("/");
   await dashboard.verifyDashboardLoaded();
 
-  // 4. Verify User Details
-  await dashboard.verifyUser();
-
-  // 5. Verify Dashboard Cards
+  // 3. Verify the three section cards are present (Your Assets,
+  // Your Requests, Notifications - PR-DASH-02/03/04 section display).
   await dashboard.verifyCards();
 
-  // 6. Verify Asset Count
   await dashboard.verifyAssetCount();
-
-  // 7. Verify View Assets Link
-  await dashboard.verifyViewAssetLink();
-
-  // 8. Dashboard Screenshot
+  await dashboard.verifyRequestCount();
   await captureScreenshot(page, test.info(), "dashboard");
 
-  // 9. Navigate to Assets/Profile
-  await dashboard.clickViewAssets();
+  // 4. Verify Notification Count
+  await dashboard.verifyNotifications();
+  await captureScreenshot(page, test.info(), "notification-count");
 
-  // 10. Assets Page Screenshot
-  await captureScreenshot(page, test.info(), "assets-page");
+  // 5. Click View your Assets
+  await dashboard.clickViewAssets();
+  await captureScreenshot(page, test.info(), "view-your-assets");
+
+  // 6. Return to Dashboard and click View your Requests
+  await page.goBack();
+  await dashboard.verifyDashboardLoaded();
+  const requestPage = await dashboard.openViewRequests();
+  await captureScreenshot(requestPage, test.info(), "view-your-requests");
+  await page.goBack();
+  await dashboard.verifyDashboardLoaded();
 });

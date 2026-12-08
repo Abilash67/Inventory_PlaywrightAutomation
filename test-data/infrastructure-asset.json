@@ -1,0 +1,15 @@
+{
+    "newAssetTemplate": {
+        "assetType": "Laptop",
+        "location": "Kochi",
+        "status": "Deployed",
+        "purchaseAmount": "50000",
+        "purchaseDate": "2026-09-18",
+        "model": "Dell Latitude 5550",
+        "processor": "Intel Core i7",
+        "ram": "32 GB",
+        "storage": "1 TB SSD",
+        "operatingSystem": "Windows 11 Pro",
+        "remarks": "Automation test infrastructure asset"
+    }
+}
